@@ -1,60 +1,95 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
 
 const LoginPage = () => {
-  const [email, setEmail] = useState('');
+  const [role, setRole] = useState('student');
+  const [identifier, setIdentifier] = useState(''); // Handles either username or email
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     try {
-      const response = await api.post('/auth/login', { email, password });
-
-      // Store token securely
+      const response = await api.post('/auth/login', { identifier, password, role });
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data));
 
-      // Navigate to appropriate dashboard based on user role
-      if (response.data.role === 'admin') {
-        navigate('/admin-dashboard');
+      if (response.data.role === 'admin' || response.data.role === 'faculty') {
+        navigate('/admin/dashboard');
       } else {
-        navigate('/student-dashboard');
+        navigate('/student/branch');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please check credentials.');
+      setError(err.response?.data?.message || 'Invalid credentials or role.');
+    } finally {
+      setLoading(false);
     }
   };
 
+  const handleRoleChange = (e) => {
+      setRole(e.target.value);
+      setIdentifier('');
+      setPassword('');
+      setError('');
+  };
+
   return (
-    <div className="login-page animate-fade-in" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-      <div className="glass-panel hover-float" style={{ width: '100%', maxWidth: '400px', padding: '3rem 2.5rem' }}>
-        <h2 className="gradient-text" style={{ textAlign: 'center', marginBottom: '2rem', fontSize: '2.2rem' }}>Welcome Back</h2>
-        {error && <div style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', padding: '12px', borderRadius: '8px', marginBottom: '1.5rem', border: '1px solid rgba(239, 68, 68, 0.3)', textAlign: 'center' }}>{error}</div>}
-        <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-          <div>
+    <div className="container fade-in" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 80px)' }}>
+      <div className="card" style={{ width: '100%', maxWidth: '400px', padding: '40px', marginTop: '-10vh' }}>
+        <div className="text-center mb-6">
+            <h2 style={{ fontSize: '1.5rem', marginBottom: '8px' }}>Welcome back</h2>
+            <p className="text-muted" style={{ fontSize: '0.95rem' }}>Enter your details to sign in.</p>
+        </div>
+        
+        {error && (
+          <div style={{ background: '#fef2f2', color: 'var(--danger)', padding: '12px', borderRadius: '8px', marginBottom: '20px', border: '1px solid #fecaca', fontSize: '0.9rem', textAlign: 'center' }}>{error}</div>
+        )}
+        
+        <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+
+          <div className="form-group" style={{ marginBottom: 0 }}>
+             <label>Login As</label>
+             <select value={role} onChange={handleRoleChange} className="clean-input cursor-pointer" style={{ cursor: 'pointer' }}>
+                <option value="student">Student</option>
+                <option value="faculty">Faculty / Admin</option>
+             </select>
+          </div>
+
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label>{role === 'student' ? 'Username' : 'Email Address'}</label>
             <input
-              type="email"
-              placeholder="Email Address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              type={role === 'student' ? "text" : "email"}
+              className="clean-input"
+              placeholder={role === 'student' ? "student_123" : "faculty@university.edu"}
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
               required
             />
           </div>
-          <div>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label>Password</label>
             <input
               type="password"
-              placeholder="Password"
+              className="clean-input"
+              placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
-          <button type="submit" className="btn-primary" style={{ marginTop: '1rem', padding: '14px' }}>Sign In</button>
+          <button type="submit" className="btn-primary w-full" disabled={loading} style={{ marginTop: '8px', padding: '12px' }}>
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
         </form>
+        
+        <p className="text-center text-muted" style={{ marginTop: '24px', fontSize: '0.9rem' }}>
+            Don't have an account? <Link to="/register" style={{ fontWeight: 500 }}>Sign up</Link>
+        </p>
       </div>
     </div>
   );

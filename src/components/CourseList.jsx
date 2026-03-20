@@ -2,20 +2,37 @@ import React from 'react';
 
 const CourseList = ({ courses }) => {
   return (
-    <div className="glass-panel animate-fade-in" style={{ animationDelay: '0.1s' }}>
-      <h3 className="gradient-text" style={{ marginBottom: '1.5rem', fontSize: '1.5rem' }}>Available Courses</h3>
+    <div className="glass-panel" style={{ padding: '30px' }}>
+      <h3 className="text-gradient" style={{ marginBottom: '20px', fontSize: '1.8rem' }}>Subject Catalog</h3>
       {!courses || courses.length === 0 ? (
-        <p style={{ color: 'var(--text-muted)' }}>No courses available right now.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>No subjects allocated for this branch.</p>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
           {courses.map(course => (
-             <div key={course._id} className="course-card glass-panel" style={{ padding: '1.5rem', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.5)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                <strong style={{ fontSize: '1.2rem', color: '#fff' }}>{course.courseName}</strong>
-                <span className="course-badge">{course.semester}</span>
+             <div key={course._id} style={{ 
+                 padding: '20px', 
+                 border: '1px solid var(--surface-border)', 
+                 borderRadius: '12px', 
+                 background: 'rgba(204, 255, 0, 0.02)',
+                 transition: 'all 0.3s ease'
+             }} 
+             onMouseOver={e => e.currentTarget.style.borderColor = 'var(--accent-primary)'}
+             onMouseOut={e => e.currentTarget.style.borderColor = 'var(--surface-border)'}
+             >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
+                <strong style={{ fontSize: '1.3rem', color: '#fff', letterSpacing: '-0.5px' }}>{course.courseName}</strong>
+                <span style={{ 
+                    background: 'rgba(112, 0, 255, 0.2)', 
+                    color: 'var(--accent-secondary)', 
+                    padding: '4px 8px', 
+                    borderRadius: '4px', 
+                    fontSize: '0.8rem',
+                    fontWeight: 'bold'
+                }}>{course.semester}</span>
               </div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
-                Faculty: <span style={{ color: '#e2e8f0' }}>{course.faculty?.name || 'Unknown'}</span>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', margin: 0, display: 'flex', justifyContent: 'space-between' }}>
+                <span>Faculty</span> 
+                <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{course.faculty?.name || 'Assigned Pending'}</span>
               </p>
             </div>
           ))}
